@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Inventory Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Inventory Management System</h1>
+
+<input id="name" placeholder="Product Name">
+<input id="qty" placeholder="Quantity">
+<button onclick="addProduct()">Add Product</button>
+
+<table>
+<thead><tr><th>Name</th><th>Quantity</th><th>Action</th></tr></thead>
+<tbody id="products"></tbody>
+</table>
+
+<script>
+const API='http://localhost:5000';
+
+async function loadProducts(){
+ const res=await fetch(API+'/products');
+ const data=await res.json();
+ document.getElementById('products').innerHTML=data.map(p=>
+ `<tr>
+ <td>${p.name}</td>
+ <td>${p.qty}</td>
+ <td><button onclick="deleteProduct(${p.id})">Delete</button></td>
+ </tr>`).join('');
+}
+
+async function addProduct(){
+ await fetch(API+'/products',{
+ method:'POST',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({
+ name:document.getElementById('name').value,
+ qty:document.getElementById('qty').value
+ })
+ });
+ loadProducts();
+}
+
+async function deleteProduct(id){
+ await fetch(API+'/products/'+id,{method:'DELETE'});
+ loadProducts();
+}
+
+loadProducts();
+</script>
+</body>
+</html>
